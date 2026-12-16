@@ -8,6 +8,6 @@ A cute tower-climbing game. Play as **Brei** the puppy or **Princess Gehl**, bou
 
 **Controls:** arrow keys or A/D to steer · P or Esc to pause · M for sound. On a phone, hold the left or right side of the screen.
 
-**Play:** _add your GitHub Pages link here_
+**Play:** https://hierothemage.github.io/tangerine-tower/
 
 Made with plain HTML, CSS and JavaScript. Leaderboard powered by Supabase.
