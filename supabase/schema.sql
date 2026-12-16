@@ -32,6 +32,42 @@ create policy "anyone can add a score" on public.scores
 create index if not exists scores_rank_idx
   on public.scores (tangerines desc, level desc, meters desc, created_at asc);
 
+-- Anti-spam guard: runs before every new score is added.
+--   * Stamps the real time, so nobody can fake when a score was made.
+--   * Refuses new scores if more than 20 arrived in the last minute (for the whole game).
+--   * Refuses new scores once the table holds 20,000 rows, so the free database can't fill up.
+-- When a score is refused, the game keeps it on the player's device instead.
+create index if not exists scores_created_idx on public.scores (created_at);
+
+create or replace function public.scores_guard()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.created_at := now();
+
+  if (select count(*) from public.scores
+      where created_at > now() - interval '1 minute') >= 20 then
+    raise exception 'Too many scores right now. Please try again in a minute.';
+  end if;
+
+  if (select count(*) from public.scores) >= 20000 then
+    raise exception 'The leaderboard is full.';
+  end if;
+
+  return new;
+end;
+$$;
+
+-- Nobody needs to call this function directly; the trigger still runs it.
+revoke all on function public.scores_guard() from public, anon, authenticated;
+
+drop trigger if exists scores_guard on public.scores;
+create trigger scores_guard
+  before insert on public.scores
+  for each row execute function public.scores_guard();
+
 -- ---------------------------------------------------------------
 -- Maintenance (run by hand in the SQL Editor when needed; not part of setup)
 --
