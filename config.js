@@ -8,6 +8,6 @@
                It is meant to be public. NEVER put the secret key here.
 */
 window.TT_CONFIG = {
-  supabaseUrl: "",
-  supabaseKey: ""
+  supabaseUrl: "https://rgmwdszraszkigamwkdm.supabase.co",
+  supabaseKey: "sb_publishable_C87x6tFRfa8hT03xDitHgg_Z7iOuGZW"
 };
