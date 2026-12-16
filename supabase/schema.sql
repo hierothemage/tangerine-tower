@@ -15,6 +15,9 @@ create table if not exists public.scores (
 -- Nobody using the publishable key can edit or delete rows.
 alter table public.scores enable row level security;
 
+-- Supabase may give new tables extra default permissions; remove them all first,
+-- then give the browser only what it needs (read + add).
+revoke all on public.scores from anon, authenticated;
 grant select, insert on public.scores to anon;
 
 drop policy if exists "anyone can read scores" on public.scores;
